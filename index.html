@@ -315,6 +315,16 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .chip.sub{height:30px;font-size:13px;border-color:rgba(160,205,255,.4)}
 .chip.sub.on{background:var(--acc);border-color:var(--acc);color:#141414}
 @media (prefers-reduced-motion:reduce){.gc[data-feat] .pg b{animation:none;transform:scaleX(.5)}}
+
+/* TOP 5 : gros chiffres façon Netflix */
+.tb{flex:none;padding:3px 7px;border-radius:2px;background:var(--acc);color:#141414;font:800 11px/1 var(--f);letter-spacing:.06em}
+.tp{position:relative;display:flex;align-items:flex-end;flex:0 0 calc((100% - var(--g)*(var(--n) - 1))/var(--n));min-width:0;scroll-snap-align:start}
+.tp .nb{flex:none;font:800 clamp(90px,11vw,170px)/.78 var(--f);letter-spacing:-.08em;color:#141414;-webkit-text-stroke:3px #5c5c5c;margin-right:-.1em;padding-bottom:4px;user-select:none;pointer-events:none}
+.tp .cd{flex:1 1 auto;min-width:0;transform-origin:center;position:relative;z-index:1}
+.rw.t{--n:5}
+.rw.ts .tp{flex:0 0 clamp(190px,18vw,270px)}
+@media (max-width:1050px){.rw.t{--n:3}}
+@media (max-width:520px){.rw.t{--n:2}.tp .nb{font-size:84px}}
 </style>
 <noscript><style>#boot{display:none}body.lock{overflow:auto}.rv{opacity:1;transform:none}</style></noscript>
 </head>
@@ -338,6 +348,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
  <section class="hero" id="hero"></section>
  <div class="rows">
   <div class="gen" id="gen"></div>
+  <section class="sec" id="top5"></section>
   <section class="sec" id="videos"></section>
   <section class="sec" id="shorts"></section>
   <section class="sec" id="createurs"></section>
@@ -368,6 +379,8 @@ const DATA={
  /* Vidéo en grand sur l’accueil : vide = choisie au hasard, change toutes les featuredEvery secondes et propose une tout autre vidéo (autre créateur, autre thème). Pour figer une vidéo, mets son identifiant YouTube. */
  featured:'',
  featuredEvery:12,
+ /* TOP 5 affiché tout en haut. Mets les identifiants YouTube dans l’ordre (1er, 2e, …), pris parmi tes vidéos listées plus bas. Liste vide = 5 vidéos au hasard à chaque visite. */
+ top:{longs:[],shorts:[]},
  /* Catégories du filtre : chaque thème (tags des créateurs) est rangé dans une catégorie. */
  categories:[
   {id:'Gaming',fr:'Gaming',en:'Gaming',tags:['Brawl Stars','Roblox']},
@@ -477,7 +490,7 @@ try{
 document.documentElement.lang=LANG;
 const L=v=>v&&typeof v==='object'&&!Array.isArray(v)?(v[LANG]!==undefined?v[LANG]:v.fr):v;
 const UI={
-fr:{sl_p:'PROD.',sl_s:'SCÈNE',sl_t:'PRISE',cta_t:'On coupe, on cale, on cartonne.',foot:'Monté sous DaVinci Resolve. Aucune vidéo n’a été maltraitée.',f_all:'Tout',now:'À l’affiche',skip:'Cliquer pour passer',n_home:'Accueil',n_videos:'Vidéos',n_shorts:'Shorts',n_cr:'Créateurs',n_info:'Infos',collab:'Collaborer',play:'Lecture',more:'Plus d’infos',
+fr:{n_top:'Top 5',sl_p:'PROD.',sl_s:'SCÈNE',sl_t:'PRISE',cta_t:'On coupe, on cale, on cartonne.',foot:'Monté sous DaVinci Resolve. Aucune vidéo n’a été maltraitée.',f_all:'Tout',now:'À l’affiche',skip:'Cliquer pour passer',n_home:'Accueil',n_videos:'Vidéos',n_shorts:'Shorts',n_cr:'Créateurs',n_info:'Infos',collab:'Collaborer',play:'Lecture',more:'Plus d’infos',
  t_long:'Vidéos longues',t_short:'Shorts',t_cr:'Créateurs',t_info:'Infos pratiques',all:'Tout voir',less:'Réduire',others:'Autres créateurs',cv:n=>n+' vidéos',cs:n=>n+' shorts',prev:'Précédent',next:'Suivant',
  a_how:'Comment ça se passe ?',a_price:'Tarifs',a_tools:'Outils et formats',a_nums:'En chiffres',s_cr:'créateurs',s_vid:'vidéos',s_sh:'shorts',s_yr:'ans d’expérience',
  cta_h:'Prêt à lancer ta prochaine vidéo ?',direct:'Ou écris directement à ',write:'Écris-moi : ',
@@ -493,7 +506,7 @@ fr:{sl_p:'PROD.',sl_s:'SCÈNE',sl_t:'PRISE',cta_t:'On coupe, on cale, on cartonn
  perr:'Le créateur a bloqué la lecture de cette vidéo sur d’autres sites. Ouvre-la sur YouTube.',pslow:'Rien ne s’affiche ? Ton navigateur ou cet aperçu bloque peut-être YouTube. Ouvre la vidéo sur YouTube.',
  pfile:'Le site est ouvert depuis un fichier : YouTube refuse de s’afficher dans ce cas. Mets le site en ligne (GitHub) pour lire les vidéos ici.',penv:'Aperçu Claude : YouTube y est bloqué. Sur ton site en ligne, la vidéo se lira directement.',
  p100:'Cette vidéo n’est plus disponible ou elle est privée.',p153:'YouTube ne reçoit pas l’adresse de ce site, donc il refuse la lecture ici. Ouvre bien le lien du site en ligne (https) et désactive une extension qui bloque le référent. En attendant, ouvre la vidéo sur YouTube.',pgen:'La lecture a échoué ici. Ouvre la vidéo sur YouTube.'},
-en:{sl_p:'PROD.',sl_s:'SCENE',sl_t:'TAKE',cta_t:'We cut, we sync, we crush it.',foot:'Edited in DaVinci Resolve. No footage was harmed.',f_all:'All',now:'Now showing',skip:'Click to skip',n_home:'Home',n_videos:'Videos',n_shorts:'Shorts',n_cr:'Creators',n_info:'Info',collab:'Collaborate',play:'Play',more:'More info',
+en:{n_top:'Top 5',sl_p:'PROD.',sl_s:'SCENE',sl_t:'TAKE',cta_t:'We cut, we sync, we crush it.',foot:'Edited in DaVinci Resolve. No footage was harmed.',f_all:'All',now:'Now showing',skip:'Click to skip',n_home:'Home',n_videos:'Videos',n_shorts:'Shorts',n_cr:'Creators',n_info:'Info',collab:'Collaborate',play:'Play',more:'More info',
  t_long:'Long videos',t_short:'Shorts',t_cr:'Creators',t_info:'Good to know',all:'See all',less:'Show less',others:'Other creators',cv:n=>n+' videos',cs:n=>n+' shorts',prev:'Previous',next:'Next',
  a_how:'How does it work?',a_price:'Pricing',a_tools:'Tools and formats',a_nums:'By the numbers',s_cr:'creators',s_vid:'videos',s_sh:'shorts',s_yr:'years of experience',
  cta_h:'Ready to start your next video?',direct:'Or write directly to ',write:'Write to me: ',
@@ -536,7 +549,7 @@ document.title=nameTxt(DATA.moi.nom)+' | '+L(DATA.moi.role);
 
 /* barre de navigation */
 $('logo').innerHTML=nameHTML(DATA.moi.nom);
-$('nl').innerHTML=[['top','n_home'],['videos','n_videos'],['shorts','n_shorts'],['createurs','n_cr'],['infos','n_info']].map(([h,k])=>`<a href="#${h}" data-s="${h}">${u(k)}</a>`).join('');
+$('nl').innerHTML=[['top','n_home'],['top5','n_top'],['videos','n_videos'],['shorts','n_shorts'],['createurs','n_cr'],['infos','n_info']].map(([h,k])=>`<a href="#${h}" data-s="${h}">${u(k)}</a>`).join('');
 $('navc').textContent=u('collab');
 $('skiph').textContent=u('skip');
 
@@ -609,6 +622,24 @@ function rows(arr,ty){
 }
 $('videos').innerHTML=`<h2 class="sh">${u('t_long')}</h2>`+rows(DATA.longs,'l');
 $('shorts').innerHTML=`<h2 class="sh">${u('t_short')}</h2>`+rows(DATA.shorts,'s');
+/* TOP 5 : en première rangée. Liste fournie dans DATA.top, sinon 5 vidéos au hasard (créateurs variés) */
+function pickTop(arr,ids){
+ const byId={};arr.forEach(v=>{byId[v.id]=v});
+ if(ids&&ids.length)return ids.map(id=>byId[id]).filter(Boolean).slice(0,5);
+ const list=[],used=new Set(),seenC=new Set(),sh=shuf(arr);
+ sh.forEach(v=>{if(list.length<5&&!seenC.has(v.createur)){list.push(v);seenC.add(v.createur);used.add(v.id)}});
+ sh.forEach(v=>{if(list.length<5&&!used.has(v.id)){list.push(v);used.add(v.id)}});
+ return list;
+}
+function topRow(items,ty){
+ const base=ty==='s'?'https://www.youtube.com/shorts/':'https://youtu.be/';
+ return `<div class="row rv"><div class="rh"><span class="tb">TOP 5</span><h3>${u(ty==='s'?'t_short':'t_long')}</h3></div><div class="rwrap"><button class="nx p off" type="button" data-nx="-1" aria-label="${u('prev')}">‹</button><div class="rw ${ty==='s'?'ts':'t'}">${items.map((v,i)=>`<div class="tp"><span class="nb" aria-hidden="true">${i+1}</span><a class="cd ${ty}" href="${base}${v.id}" data-play="${v.id}" data-ty="${ty}" target="_blank" rel="noopener"><div class="th"><img src="${thumb(v.id)}" alt="" loading="lazy" decoding="async" onerror="this.remove()"><i class="pl"></i></div><div class="ti"><span>${esc(v.titre)}</span>${v.duree?`<em>${esc(v.duree)}</em>`:''}<div class="mp"><i class="pg"><b></b></i><div class="cc"><u>«</u><u>❚❚</u><u>»</u></div></div></div></a></div>`).join('')}</div><button class="nx n" type="button" data-nx="1" aria-label="${u('next')}">›</button></div></div>`;
+}
+(function(){
+ const tl=pickTop(DATA.longs,DATA.top&&DATA.top.longs),ts=pickTop(DATA.shorts,DATA.top&&DATA.top.shorts);
+ $('top5').innerHTML=(tl.length?topRow(tl,'l'):'')+(ts.length?topRow(ts,'s'):'');
+})();
+
 /* filtre : catégories (Gaming, Storytelling) puis thèmes (Brawl Stars, Roblox, MMA, Culture, Parfum) */
 const CAT=DATA.categories.map(c=>({k:slug(c.id),l:L(c),tags:c.tags.map(slug)}));
 const hasV=new Set([...DATA.longs,...DATA.shorts].map(v=>v.createur));
@@ -626,6 +657,7 @@ function applyF(){
  document.querySelectorAll('.row[data-tg],.pt[data-tg]').forEach(x=>{const tg=(x.dataset.tg||'').split(' ').filter(Boolean);let on=true;if(FS.sub)on=tg.includes(FS.sub);else if(cur)on=tg.some(t=>cur.tags.includes(t));x.classList.toggle('hid',!on)});
  ['videos','shorts'].forEach(id=>{const e=$(id);e.classList.toggle('hid',!e.querySelector('.row:not(.hid)'))});
  $('createurs').classList.toggle('hid',!document.querySelector('#createurs .pt:not(.hid)'));
+ const t5=$('top5');if(t5)t5.classList.toggle('hid',!!(FS.cat||FS.sub));
  genRender();
 }
 genRender();
@@ -652,7 +684,7 @@ const nav=$('nav');
 addEventListener('scroll',()=>nav.classList.toggle('solid',scrollY>30),{passive:true});
 const links=[...document.querySelectorAll('#nl a')];
 new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.dataset.s===e.target.id))}),{rootMargin:'-45% 0px -50% 0px'}).observe($('top'));
-['videos','shorts','createurs','infos'].forEach(id=>new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.dataset.s===id))}),{rootMargin:'-45% 0px -50% 0px'}).observe($(id)));
+['top5','videos','shorts','createurs','infos'].forEach(id=>new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.dataset.s===id))}),{rootMargin:'-45% 0px -50% 0px'}).observe($(id)));
 const rv=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');rv.unobserve(e.target)}}),{threshold:.05});
 document.querySelectorAll('.rv').forEach(x=>rv.observe(x));
 /* chevrons des rangées */
